@@ -46,5 +46,5 @@ test("event index must be a non-negative safe integer", () => {
 test("chat message limits count Unicode code points, not UTF-16 code units", () => {
   assert.equal(getChatMessageLength("A😀"), 2);
   assert.doesNotThrow(() => assertChatMessageLength("😀".repeat(MAX_CHAT_MESSAGE_CHARS)));
-  assert.throws(() => assertChatMessageLength("😀".repeat(MAX_CHAT_MESSAGE_CHARS + 1)), /8000/);
+  assert.throws(() => assertChatMessageLength("😀".repeat(MAX_CHAT_MESSAGE_CHARS + 1)), /8,?000/);
 });
