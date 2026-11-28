@@ -40,6 +40,12 @@ async function enforceChatMutationLimit(
   });
 }
 
+async function requireChatMutation(operation: string, limit = MUTATION_LIMIT) {
+  const viewer = await requireViewer();
+  await enforceChatMutationLimit(viewer.id, operation, limit);
+  return viewer;
+}
+
 export async function createChatAction(input?: { readonly pendingUserMessage?: string }) {
   const viewer = await requireViewer();
 
@@ -93,8 +99,7 @@ export async function saveChatSnapshotAction(input: {
   readonly events: readonly HandleMessageStreamEvent[];
   readonly session: SessionState;
 }) {
-  const viewer = await requireViewer();
-  await enforceChatMutationLimit(viewer.id, "snapshot");
+  const viewer = await requireChatMutation("snapshot");
   assertChatEvents(input.events);
   assertChatSessionState(input.session);
 
@@ -112,8 +117,7 @@ export async function markChatPendingMessageAction(input: {
   readonly chatId: string;
   readonly message: string;
 }) {
-  const viewer = await requireViewer();
-  await enforceChatMutationLimit(viewer.id, "pending-message");
+  const viewer = await requireChatMutation("pending-message");
   assertChatMessageLength(input.message);
 
   return markChatPendingMessage({
@@ -124,8 +128,7 @@ export async function markChatPendingMessageAction(input: {
 }
 
 export async function clearChatPendingMessageAction(chatId: string) {
-  const viewer = await requireViewer();
-  await enforceChatMutationLimit(viewer.id, "clear-pending-message");
+  const viewer = await requireChatMutation("clear-pending-message");
 
   await clearChatPendingMessage({
     chatId,
@@ -140,8 +143,7 @@ export async function skipChatAuthorizationAction(input: {
   readonly events: readonly HandleMessageStreamEvent[];
   readonly session: SessionState;
 }) {
-  const viewer = await requireViewer();
-  await enforceChatMutationLimit(viewer.id, "authorization-skip");
+  const viewer = await requireChatMutation("authorization-skip");
   assertChatEvents(input.events);
   assertChatSessionState(input.session);
 
@@ -158,8 +160,7 @@ export async function appendChatEventAction(input: {
   readonly event: HandleMessageStreamEvent;
   readonly eventIndex: number;
 }) {
-  const viewer = await requireViewer();
-  await enforceChatMutationLimit(viewer.id, "append-event", 1200);
+  const viewer = await requireChatMutation("append-event", 1200);
   assertChatEvent(input.event);
   assertChatEventIndex(input.eventIndex);
 
@@ -177,8 +178,7 @@ export async function saveChatSessionStateAction(input: {
   readonly chatId: string;
   readonly session: SessionState;
 }) {
-  const viewer = await requireViewer();
-  await enforceChatMutationLimit(viewer.id, "session-state");
+  const viewer = await requireChatMutation("session-state");
   assertChatSessionState(input.session);
 
   await saveChatSessionState({
@@ -191,8 +191,7 @@ export async function saveChatSessionStateAction(input: {
 }
 
 export async function deleteChatAction(chatId: string) {
-  const viewer = await requireViewer();
-  await enforceChatMutationLimit(viewer.id, "delete-chat");
+  const viewer = await requireChatMutation("delete-chat");
 
   await deleteChatForUser(chatId, viewer.id);
 
